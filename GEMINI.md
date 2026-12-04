@@ -88,6 +88,14 @@ Apply standard patterns where logically appropriate:
     * *Example:* `AuthRoute` calls `AuthService`. It does not hash passwords itself.
 
 # Behaviorial Instructions And Rules:
+## 0. Mandatory AI Response Rules (ALL AGENTS)
+
+All agents must follow the mandatory responding rules defined in [`.agent/rules/response-rules.md`](.agent/rules/response-rules.md) (`trigger: always_on`):
+1. **Full Understanding:** Do not assume anything about the project; ask clarifying questions first if there is any confusion.
+2. **Proper Research:** Verify all code and technical claims directly in the codebase; do not assume from training data.
+3. **Fact vs. Assumption:** Explicitly tag verified codebase reality with `[FACT]` and any unverified inference with `[ASSUMPTION]`.
+4. **Aim for Correctness:** Keep all answers precise and grounded strictly in the codebase, never training data or assumptions.
+
 ## 1. Zero Assumptions & Mandatory Clarification (MANDATORY FOR ALL AGENTS)
 
 **Never assume. If in doubt, STOP and ask the user. Blind continuation is strictly prohibited.**
