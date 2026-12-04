@@ -7,7 +7,6 @@
 [![MCP](https://img.shields.io/badge/MCP-Standard%202024--11--05-orange.svg)](https://modelcontextprotocol.io/)
 [![Agents](https://img.shields.io/badge/Agents-110%20Verified-purple.svg)](#agent-catalog-overview)
 [![Skills](https://img.shields.io/badge/Skills-377%20Modules-brightgreen.svg)](#skills-architecture)
-[![License](https://img.shields.io/badge/License-UNLICENSED-lightgrey.svg)](#license)
 
 **Hyper Agents Force** is an enterprise-grade agentic operating framework designed for Google Antigravity, Gemini CLI, Claude Code, and autonomous AI coding environments. It couples **110 specialized domain agents**, **377 production skills**, a **dual workflow engine** (Python + Node.js), a **deterministic SQLite memory system with FTS5 full-text indexing**, and native **Model Context Protocol (MCP)** integration into a unified, zero-dependency engineering runtime.
 
@@ -55,7 +54,6 @@
   - [4. Read-Only Ask Mode & Dense Response Protocol](#4-read-only-ask-mode--dense-response-protocol)
 - [Memory & Shared Board System](#memory--shared-board-system)
 - [Verification & Test Suite](#verification--test-suite)
-- [License](#license)
 
 ---
 
