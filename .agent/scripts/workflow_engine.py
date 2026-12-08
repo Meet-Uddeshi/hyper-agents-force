@@ -197,10 +197,21 @@ class WorkflowEngine:
         executing_agent = agent_name or (wf["recommended_agents"][0] if wf["recommended_agents"] else "general")
         timestamp = datetime.now().isoformat()
 
+        mode_info = {"mode": "BALANCED-MODE", "superpowers": []}
+        try:
+            if str(SCRIPT_DIR) not in sys.path:
+                sys.path.insert(0, str(SCRIPT_DIR))
+            from hybrid_router import ModeClassifier
+            mode_info = ModeClassifier.classify(args or workflow_name, workflow=workflow_name)
+        except Exception:
+            pass
+
         execution_record = {
             "workflow": workflow_name,
             "title": wf["title"],
             "agent": executing_agent,
+            "mode": mode_info["mode"],
+            "superpowers": mode_info["superpowers"],
             "args": args,
             "timestamp": timestamp,
             "dry_run": dry_run,
@@ -255,15 +266,31 @@ class WorkflowEngine:
 
         wf = self.get_workflow(matched_wf_name) or self.get_workflow("orchestrate")
 
-        # Step 2: Select primary executing agent
+        # Step 2: Select primary executing agent and execution mode via HybridRouter
+        route_result: Dict[str, Any] = {}
+        try:
+            if str(SCRIPT_DIR) not in sys.path:
+                sys.path.insert(0, str(SCRIPT_DIR))
+            from hybrid_router import HybridRouter
+            route_result = HybridRouter().route(query, workflow=matched_wf_name)
+        except Exception:
+            route_result = {}
+
         agent = explicit_agent
         if not agent:
-            agent = wf["recommended_agents"][0] if wf and wf.get("recommended_agents") else "general"
+            routed_agents = route_result.get("agents") or []
+            agent = routed_agents[0] if routed_agents else (
+                wf["recommended_agents"][0] if wf and wf.get("recommended_agents") else "general"
+            )
 
         # Step 3: Construct comprehensive response payload
         return {
             "query": query,
             "selected_agent": agent,
+            "matched_skills": route_result.get("skills", []),
+            "execution_mode": route_result.get("mode", "BALANCED-MODE"),
+            "superpowers": route_result.get("superpowers", []),
+            "routing_strategy": route_result.get("strategy", "workflow-default"),
             "selected_workflow": wf["name"] if wf else matched_wf_name,
             "workflow_title": wf["title"] if wf else matched_wf_name,
             "workflow_description": wf["description"] if wf else "",
@@ -280,6 +307,7 @@ def format_answer_markdown(answer: Dict[str, Any]) -> str:
         f"### Workflow Automation Plan: {answer['workflow_title']}",
         "",
         f"- **Assigned Agent**: `{answer['selected_agent']}`",
+        f"- **Execution Mode**: `{answer.get('execution_mode', 'BALANCED-MODE')}`",
         f"- **Triggered Workflow**: `/{answer['selected_workflow']}`",
         f"- **Workflow Objective**: {answer['workflow_description']}",
     ]

@@ -1,5 +1,5 @@
 ---
-trigger: always_on
+trigger: manual
 ---
 
 # ANTIGRAVITY INTELLIGENT PROMPT-TRIGGER ROUTING ENGINE & SPECIALIST MATRIX

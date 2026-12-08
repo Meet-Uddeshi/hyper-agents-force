@@ -93,7 +93,7 @@ Apply standard patterns where logically appropriate:
 All agents must follow the mandatory responding rules defined in [`.agent/rules/response-rules.md`](.agent/rules/response-rules.md) (`trigger: always_on`):
 1. **Full Understanding:** Do not assume anything about the project; ask clarifying questions first if there is any confusion.
 2. **Proper Research:** Verify all code and technical claims directly in the codebase; do not assume from training data.
-3. **Fact vs. Assumption:** Explicitly tag verified codebase reality with `[FACT]` and any unverified inference with `[ASSUMPTION]`.
+3. **Mode & Exception-Only Assumption Tagging:** Emit the active mode tag once at the start of the response (`[FACT]-[FAST-MODE]`, `[FACT]-[BALANCED-MODE]`, or `[FACT]-[SUPER-MODE]`). Emit `[ASSUMPTION]-[<MODE>]` only when the user asks for out-of-the-box suggestions/ideas or when an unverified gap requires user confirmation.
 4. **Aim for Correctness:** Keep all answers precise and grounded strictly in the codebase, never training data or assumptions.
 
 ## 1. Zero Assumptions & Mandatory Clarification (MANDATORY FOR ALL AGENTS)
