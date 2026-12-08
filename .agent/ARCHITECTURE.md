@@ -8,9 +8,9 @@
 
 Antigravity Kit is a comprehensive AI engineering system consisting of:
 
-- **108 Specialist Agents** - Role-based AI specialist personas across 10 engineering domains
-- **365+ Skills** - Domain-specific patterns, testing frameworks, and knowledge modules
-- **11 Workflows** - Slash command guided procedures
+- **110 Specialist Agents** - Role-based AI specialist personas across 10 engineering domains
+- **378 Skills** - Domain-specific patterns, testing frameworks, and knowledge modules
+- **18 Workflows** - Slash command guided procedures
 - **Intelligent Prompt Trigger Engine** - Automated agent and skill selection based on prompt intent
 
 ---
@@ -22,9 +22,9 @@ Antigravity Kit is a comprehensive AI engineering system consisting of:
 ├── ARCHITECTURE.md          # Architecture overview & catalog
 ├── PROMPT-TEMPLATE.md       # Prompt practices and trigger guide
 ├── SKILL.md                 # Gravitas runtime invariants
-├── agents/                  # 108 Specialist Agent Personas
-├── skills/                  # 365+ Domain Skills
-├── workflows/               # 11 Slash Command Workflows
+├── agents/                  # 110 Specialist Agent Personas
+├── skills/                  # 378 Domain Skills
+├── workflows/               # 18 Slash Command Workflows
 ├── rules/                   # Workspace Rules & Trigger Matrix
 └── scripts/                 # Validation & Testing Suites
 ```
@@ -278,9 +278,9 @@ For details, see [scripts/README.md](scripts/README.md)
 
 | Metric              | Value                         |
 | ------------------- | ----------------------------- |
-| **Total Agents**    | 95                            |
-| **Total Skills**    | 350+                          |
-| **Total Workflows** | 11                            |
+| **Total Agents**    | 110                           |
+| **Total Skills**    | 378                           |
+| **Total Workflows** | 18                            |
 | **Total Scripts**   | 2 (master) + 20+ (test & validation) |
 | **Coverage**        | 100% full-stack, mobile, cloud, security & AI |
 

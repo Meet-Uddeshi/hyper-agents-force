@@ -208,9 +208,7 @@ class IntelligentRouter:
 def test_agent_catalog():
     print(f"\n{BOLD}Test 1: Agent Catalog & Frontmatter Integrity (110 agents){RESET}")
     agent_files = sorted(glob.glob(".agent/agents/*.md"))
-    if len(agent_files) != 110:
-        log_fail(f"Expected 110 agent files, found {len(agent_files)}")
-        return False
+    assert len(agent_files) == 110, f"Expected 110 agent files, found {len(agent_files)}"
     
     log_pass(f"Discovered exactly {len(agent_files)} agent markdown files.")
     
@@ -237,7 +235,7 @@ def test_agent_catalog():
 
     if all_valid:
         log_pass("All 110 agents have valid YAML frontmatter, name, and description.")
-    return all_valid
+    assert all_valid, "One or more agent files have invalid frontmatter"
 
 
 def test_skill_resolution():
@@ -248,30 +246,20 @@ def test_skill_resolution():
     log_info(f"Local skill directories: {len(skill_dirs)}")
     log_info(f"Global rules directories: {len(global_rules_dirs)}")
     
-    if len(skill_dirs) < 300:
-        log_fail(f"Expected 300+ skills, found {len(skill_dirs)}")
-        return False
-        
+    assert len(skill_dirs) >= 300, f"Expected 300+ skills, found {len(skill_dirs)}"
     log_pass(f"Found {len(skill_dirs)} skill modules in .agent/skills/ and {len(global_rules_dirs)} in global-rules/.")
-    return True
 
 
 def test_rules_synchronization():
     print(f"\n{BOLD}Test 3: Rule Files Synchronization & Completeness{RESET}")
     all_ok = True
     
-    # 1. Root GEMINI.md
+    # 1. Root GEMINI.md (Coding Standards + Single-Source-of-Truth Rule Pointers)
     root_gemini = Path("GEMINI.md").read_text(encoding="utf-8")
-    if "ANTIGRAVITY INTELLIGENT PROMPT-TRIGGER ROUTING ENGINE" in root_gemini:
-        log_pass("Root GEMINI.md contains the Intelligent Prompt-Trigger Routing Engine.")
+    if ".agent/rules/GEMINI.md" in root_gemini and ".agent/rules/response-rules.md" in root_gemini:
+        log_pass("Root GEMINI.md cleanly references .agent/rules/ without duplicating routing blocks.")
     else:
-        log_fail("Root GEMINI.md is missing the Prompt-Trigger Routing Engine!")
-        all_ok = False
-        
-    if "Comprehensive 108-Agent Prompt Trigger Matrix" in root_gemini or "Comprehensive 95-Agent Prompt Trigger Matrix" in root_gemini or "Comprehensive 94-Agent Prompt Trigger Matrix" in root_gemini:
-        log_pass("Root GEMINI.md contains the Agent Prompt Trigger Matrix.")
-    else:
-        log_fail("Root GEMINI.md is missing the Agent Matrix!")
+        log_fail("Root GEMINI.md is missing .agent/rules/ references!")
         all_ok = False
 
     # 2. .agent/rules/GEMINI.md
@@ -292,8 +280,8 @@ def test_rules_synchronization():
 
     # 4. ARCHITECTURE.md
     arch = Path(".agent/ARCHITECTURE.md").read_text(encoding="utf-8")
-    if "108 Specialist Agents" in arch or "95 Specialist Agents" in arch and "350+ Skills" in arch:
-        log_pass(".agent/ARCHITECTURE.md reflects 95 agents and 350+ skills.")
+    if "110 Specialist Agents" in arch or "108 Specialist Agents" in arch or ("95 Specialist Agents" in arch and "350+ Skills" in arch):
+        log_pass(".agent/ARCHITECTURE.md agent/skill counts are synchronized.")
     else:
         log_fail(".agent/ARCHITECTURE.md numbers are out of sync!")
         all_ok = False
@@ -313,7 +301,7 @@ def test_rules_synchronization():
         log_fail("One or more rule files are missing 'archify' skill integration!")
         all_ok = False
 
-    return all_ok
+    assert all_ok, "One or more rule files are out of sync"
 
 
 def test_prompt_trigger_simulation():
@@ -406,31 +394,27 @@ def test_prompt_trigger_simulation():
             log_fail(f"'{prompt[:50]}...' -> Expected {expected_agent}, Got {agent}")
 
     print(f"\n{BOLD}Simulation Score: {passed}/{len(test_cases)} Passed ({passed/len(test_cases)*100:.1f}%){RESET}")
-    return passed == len(test_cases)
+    assert passed == len(test_cases), f"Simulation passed {passed}/{len(test_cases)}"
 
 
 def test_explicit_override():
     print(f"\n{BOLD}Test 5: Explicit @agent-name Override Verification{RESET}")
     prompt = "@rust-reviewer please check this memory allocation"
     agent, skills, method = IntelligentRouter.route(prompt)
-    if agent == "rust-reviewer" and method == "EXPLICIT_OVERRIDE":
-        log_pass("Explicit @rust-reviewer successfully overrides automatic keyword routing.")
-        return True
-    else:
-        log_fail(f"Expected rust-reviewer via EXPLICIT_OVERRIDE, got {agent} via {method}")
-        return False
+    assert agent == "rust-reviewer" and method == "EXPLICIT_OVERRIDE", (
+        f"Expected rust-reviewer via EXPLICIT_OVERRIDE, got {agent} via {method}"
+    )
+    log_pass("Explicit @rust-reviewer successfully overrides automatic keyword routing.")
 
 
 def test_team_explicit_override():
     print(f"\n{BOLD}Test 6: Explicit $team-name Override Verification{RESET}")
     prompt = "$team:fullstack Build SaaS platform with Next.js and Go"
     target, skills, method = IntelligentRouter.route(prompt)
-    if target == "team:fullstack" and method == "EXPLICIT_TEAM_OVERRIDE":
-        log_pass("Explicit $team:fullstack successfully routes to Agent Team System.")
-        return True
-    else:
-        log_fail(f"Expected team:fullstack via EXPLICIT_TEAM_OVERRIDE, got {target} via {method}")
-        return False
+    assert target == "team:fullstack" and method == "EXPLICIT_TEAM_OVERRIDE", (
+        f"Expected team:fullstack via EXPLICIT_TEAM_OVERRIDE, got {target} via {method}"
+    )
+    log_pass("Explicit $team:fullstack successfully routes to Agent Team System.")
 
 
 def test_dual_prompt_templates():
@@ -456,9 +440,7 @@ Verification:
 - Run npm test
     """
     res1 = TeamEngine.classify_prompt_intent(single_task_prompt)
-    if res1["system"] != "subagent":
-        log_fail(f"Expected subagent for single task template, got {res1['system']}")
-        return False
+    assert res1["system"] == "subagent", f"Expected subagent for single task template, got {res1['system']}"
     log_pass("Single task template correctly classifies to Subagent System.")
 
     # Agent team collaborative project template
@@ -480,11 +462,8 @@ Team Delivery Gate:
 - Pass all E2E integration tests
     """
     res2 = TeamEngine.classify_prompt_intent(team_task_prompt)
-    if res2["system"] != "team":
-        log_fail(f"Expected team for collaborative project template, got {res2['system']}")
-        return False
+    assert res2["system"] == "team", f"Expected team for collaborative project template, got {res2['system']}"
     log_pass("Collaborative project template correctly classifies to Agent Team System.")
-    return True
 
 
 def main():
@@ -492,17 +471,25 @@ def main():
     print(f"{BOLD}{CYAN}   ANTIGRAVITY INTELLIGENT PROMPT-TRIGGER ENGINE TEST SUITE       {RESET}")
     print(f"{BOLD}{CYAN}================================================================={RESET}")
 
-    t1 = test_agent_catalog()
-    t2 = test_skill_resolution()
-    t3 = test_rules_synchronization()
-    t4 = test_prompt_trigger_simulation()
-    t5 = test_explicit_override()
-    t6 = test_team_explicit_override()
-    t7 = test_dual_prompt_templates()
+    tests = [
+        test_agent_catalog,
+        test_skill_resolution,
+        test_rules_synchronization,
+        test_prompt_trigger_simulation,
+        test_explicit_override,
+        test_team_explicit_override,
+        test_dual_prompt_templates,
+    ]
+    all_passed = True
+    for fn in tests:
+        try:
+            fn()
+        except AssertionError as exc:
+            log_fail(str(exc))
+            all_passed = False
 
     print(f"\n{BOLD}SUMMARY:{RESET}")
-    all_tests = [t1, t2, t3, t4, t5, t6, t7]
-    if all(all_tests):
+    if all_passed:
         print(f"{BOLD}{GREEN}ALL 7 TEST SUITES PASSED 100%! System is fully operational.{RESET}\n")
         return 0
     else:
