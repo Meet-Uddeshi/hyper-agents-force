@@ -142,9 +142,14 @@ When user's prompt is NOT in English:
 
 **Before modifying ANY file:**
 
-1. Check `CODEBASE.md` → File Dependencies
-2. Identify dependent files
-3. Update ALL affected files together
+1. Check `.agent/context/code_graph.cyp` (and `CODEBASE.md` if present) → File Dependencies, classes, functions, and imports.
+2. Identify dependent files.
+3. Update ALL affected files together.
+
+### Graph-First Codebase Knowledge & Post-Edit Sync
+
+- **Graph-First Lookup:** To understand codebase structure, symbols, or dependencies, parse `.agent/context/code_graph.cyp` (or query the SQLite knowledge graph) first instead of running broad full-repo searches.
+- **Sync on Change:** Whenever codebase files are added, edited, or deleted, run `meet graph build` (and `meet graph visual` when visual output is needed) so `.agent/context/code_graph.cyp` and `CODEFLOW_GRAPH.html` stay up to date.
 
 ### ️ System Map Read
 
